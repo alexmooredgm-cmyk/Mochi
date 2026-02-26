@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mochi — AI Companion</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #fdf6ee;
+    --warm-white: #fffbf5;
+    --blush: #f2c4b0;
+    --dusty-rose: #e8a898;
+    --mauve: #c9a0a0;
+    --sage: #a8b89a;
+    --warm-brown: #8b6f5e;
+    --deep-brown: #5c3d2e;
+    --soft-purple: #c4afd4;
+    --lamp-yellow: #f5d87a;
+    --wood: #c4956a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #2a1f1a;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  .app {
+    display: flex;
+    width: 100vw;
+    height: 100vh;
+    max-width: 1400px;
+    margin: auto;
+  }
+
+  /* ===== ROOM ===== */
+  .room {
+    flex: 1.4;
+    position: relative;
+    overflow: hidden;
+    background:
+      linear-gradient(180deg, #1a1018 0%, #2d1e2a 30%, #3d2a2a 60%, #4a3028 100%);
+  }
+
+  /* Wallpaper pattern */
+  .room::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 20px 20px, rgba(200,160,160,0.06) 1px, transparent 1px),
+      radial-gradient(circle at 60px 60px, rgba(200,160,160,0.04) 1px, transparent 1px);
+    background-size: 80px 80px, 80px 80px;
+    z-index: 0;
+  }
+
+  /* Floor */
+  .floor {
+    position: absolute;
+    bottom: 0;
+    left: 0; right: 0;
+    height: 35%;
+    background: linear-gradient(180deg, #5a3a28 0%, #4a2e1e 100%);
+    border-top: 3px solid #8b6040;
+    z-index: 1;
+  }
+
+  /* Floor planks */
+  .floor::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 80px,
+      rgba(0,0,0,0.15) 80px,
+      rgba(0,0,0,0.15) 82px
+    );
+  }
+
+  /* Lamp glow */
+  .lamp-glow {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse 40% 50% at 80% 25%, rgba(245,216,122,0.12) 0%, transparent 70%);
+    z-index: 1;
+    pointer-events: none;
+    animation: lampFlicker 8s ease-in-out infinite;
+  }
+
+  @keyframes lampFlicker {
+    0%, 100% { opacity: 1; }
+    45% { opacity: 0.9; }
+    47% { opacity: 0.95; }
+    50% { opacity: 0.88; }
+    52% { opacity: 1; }
+  }
+
+  /* Desk */
+  .desk {
+    position: absolute;
+    bottom: 33%;
+    left: 5%;
+    right: 5%;
+    height: 18px;
+    background: linear-gradient(180deg, #c4956a 0%, #a0734a 100%);
+    border-radius: 4px 4px 0 0;
+    z-index: 3;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  }
+
+  .desk::before {
+    content: '';
+    position: absolute;
+    top: -80px; left: 0; right: 0;
+    height: 80px;
+    background: linear-gradient(180deg, rgba(196,149,106,0.15) 0%, transparent 100%);
+    border-radius: 4px 4px 0 0;
+  }
+
+  /* Desk items */
+  .desk-items {
+    position: absolute;
+    bottom: calc(33% + 18px);
+    left: 0; right: 0;
+    z-index: 4;
+    display: flex;
+    align-items: flex-end;
+    padding: 0 8%;
+    gap: 20px;
+  }
+
+  /* Lamp */
+  .lamp {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-left: auto;
+    filter: drop-shadow(0 0 15px rgba(245,216,122,0.5));
+  }
+
+  .lamp-shade {
+    width: 50px;
+    height: 30px;
+    background: linear-gradient(180deg, #f5d87a 0%, #e8c055 100%);
+    clip-path: polygon(10% 0%, 90% 0%, 100% 100%, 0% 100%);
+    box-shadow: 0 0 20px rgba(245,216,122,0.8);
+  }
+
+  .lamp-pole {
+    width: 4px;
+    height: 60px;
+    background: linear-gradient(90deg, #888 0%, #aaa 50%, #888 100%);
+  }
+
+  .lamp-base {
+    width: 30px;
+    height: 8px;
+    background: linear-gradient(180deg, #999 0%, #777 100%);
+    border-radius: 4px;
+  }
+
+  /* Books */
+  .books {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+  }
+
+  .book {
+    border-radius: 2px 2px 0 0;
+    box-shadow: 2px 0 5px rgba(0,0,0,0.3);
+  }
+
+  /* Mug */
+  .mug {
+    font-size: 28px;
+    animation: steamRise 3s ease-in-out infinite;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+  }
+
+  @keyframes steamRise {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+
+  /* Plant */
+  .plant { font-size: 36px; }
+
+  /* Bookshelf on wall */
+  .bookshelf {
+    position: absolute;
+    top: 20%;
+    left: 6%;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .shelf {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    background: linear-gradient(180deg, #a0734a 0%, #8b6040 100%);
+    padding: 6px 8px 4px;
+    border-radius: 2px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+    width: 100px;
+  }
+
+  .shelf-book {
+    width: 12px;
+    border-radius: 1px 1px 0 0;
+    box-shadow: 1px 0 3px rgba(0,0,0,0.2);
+  }
+
+  /* Fairy lights */
+  .fairy-lights {
+    position: absolute;
+    top: 8%;
+    left: 0; right: 0;
+    z-index: 2;
+    height: 30px;
+    pointer-events: none;
+  }
+
+  .fairy-lights::before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    left: 5%;
+    right: 5%;
+    height: 2px;
+    background: rgba(200,180,160,0.3);
+    border-radius: 50%;
+  }
+
+  .light-dot {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    top: 7px;
+    animation: twinkle var(--d, 3s) ease-in-out infinite var(--delay, 0s);
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  /* NPC Character */
+  .character-area {
+    position: absolute;
+    bottom: calc(33% + 12px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .npc-wrapper {
+    position: relative;
+  }
+
+  /* Speech bubble */
+  .speech-bubble {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--warm-white);
+    border: 2px solid var(--blush);
+    border-radius: 18px;
+    padding: 10px 16px;
+    font-family: 'Caveat', cursive;
+    font-size: 15px;
+    color: var(--deep-brown);
+    white-space: nowrap;
+    max-width: 220px;
+    white-space: normal;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  .speech-bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 8px solid transparent;
+    border-top-color: var(--blush);
+  }
+
+  .speech-bubble::before {
+    content: '';
+    position: absolute;
+    bottom: -7px;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 7px solid transparent;
+    border-top-color: var(--warm-white);
+    z-index: 1;
+  }
+
+  .speech-bubble.visible { opacity: 1; }
+
+  /* The character SVG */
+  .npc-svg {
+    width: 140px;
+    height: 200px;
+    filter: drop-shadow(0 10px 20px rgba(0,0,0,0.3));
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .npc-svg.idle { animation: idle 4s ease-in-out infinite; }
+  .npc-svg.excited { animation: excited 0.5s ease-in-out 3; }
+  .npc-svg.thinking { animation: thinking 1.5s ease-in-out infinite; }
+  .npc-svg.shy { animation: shy 0.4s ease-out forwards; }
+  .npc-svg.happy { animation: happy 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+  @keyframes idle {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    30% { transform: translateY(-8px) rotate(-1deg); }
+    60% { transform: translateY(-5px) rotate(0.5deg); }
+  }
+
+  @keyframes excited {
+    0%, 100% { transform: translateY(0) scale(1); }
+    25% { transform: translateY(-15px) scale(1.05); }
+    75% { transform: translateY(-8px) scale(1.02); }
+  }
+
+  @keyframes thinking {
+    0%, 100% { transform: rotate(-2deg); }
+    50% { transform: rotate(2deg) translateY(-4px); }
+  }
+
+  @keyframes shy {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(10px) rotate(3deg); }
+  }
+
+  @keyframes happy {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.08) rotate(-2deg); }
+    70% { transform: scale(1.05) rotate(1deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+
+  /* Blush */
+  .blush-overlay {
+    position: absolute;
+    bottom: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 60px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+
+  .blush-overlay.visible { opacity: 1; }
+
+  .blush-circle {
+    width: 18px;
+    height: 10px;
+    background: rgba(232,168,152,0.6);
+    border-radius: 50%;
+    filter: blur(4px);
+  }
+
+  /* Status panel */
+  .status-panel {
+    position: absolute;
+    top: 12%;
+    right: 5%;
+    z-index: 6;
+    background: rgba(20,12,10,0.6);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(200,160,140,0.2);
+    border-radius: 14px;
+    padding: 14px 18px;
+    font-family: 'Caveat', cursive;
+    font-size: 14px;
+    color: rgba(253,246,238,0.8);
+    min-width: 140px;
+  }
+
+  .status-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--mauve);
+    margin-bottom: 10px;
+  }
+
+  .status-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 6px 0;
+    gap: 12px;
+  }
+
+  .status-label {
+    color: rgba(253,246,238,0.5);
+    font-size: 13px;
+  }
+
+  .status-val {
+    color: var(--blush);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .mini-bar {
+    width: 60px;
+    height: 5px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .mini-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--dusty-rose), var(--soft-purple));
+    border-radius: 3px;
+    transition: width 0.8s ease;
+  }
+
+  /* Thought process display */
+  .thought-bubble {
+    position: absolute;
+    top: 35%;
+    left: 5%;
+    z-index: 6;
+    background: rgba(20,12,10,0.55);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(200,160,140,0.15);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-family: 'Caveat', cursive;
+    font-size: 13px;
+    color: rgba(253,246,238,0.6);
+    max-width: 160px;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .thought-bubble.visible { opacity: 1; }
+  .thought-bubble-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--sage);
+    margin-bottom: 6px;
+  }
+
+  /* ===== CHAT ===== */
+  .chat-panel {
+    width: 360px;
+    background: var(--cream);
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid rgba(139,111,94,0.2);
+    position: relative;
+  }
+
+  .chat-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid rgba(139,111,94,0.1);
+    background: var(--warm-white);
+  }
+
+  .chat-name {
+    font-family: 'Caveat', cursive;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--deep-brown);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .online-dot {
+    width: 9px;
+    height: 9px;
+    background: var(--sage);
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+    box-shadow: 0 0 0 0 rgba(168,184,154,0.4);
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(168,184,154,0.4); }
+    50% { box-shadow: 0 0 0 6px rgba(168,184,154,0); }
+  }
+
+  .chat-subtitle {
+    font-size: 12px;
+    color: var(--mauve);
+    margin-top: 3px;
+    font-style: italic;
+  }
+
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scroll-behavior: smooth;
+  }
+
+  .messages::-webkit-scrollbar { width: 4px; }
+  .messages::-webkit-scrollbar-track { background: transparent; }
+  .messages::-webkit-scrollbar-thumb { background: var(--blush); border-radius: 2px; }
+
+  .message {
+    display: flex;
+    flex-direction: column;
+    animation: msgSlideIn 0.3s ease;
+    max-width: 85%;
+  }
+
+  @keyframes msgSlideIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .message.npc { align-self: flex-start; }
+  .message.user { align-self: flex-end; }
+
+  .msg-bubble {
+    padding: 11px 16px;
+    border-radius: 18px;
+    font-size: 14px;
+    line-height: 1.5;
+    position: relative;
+  }
+
+  .npc .msg-bubble {
+    background: var(--warm-white);
+    color: var(--deep-brown);
+    border: 1.5px solid rgba(194,160,160,0.3);
+    border-radius: 4px 18px 18px 18px;
+    box-shadow: 0 2px 8px rgba(139,111,94,0.1);
+  }
+
+  .user .msg-bubble {
+    background: linear-gradient(135deg, var(--dusty-rose) 0%, var(--mauve) 100%);
+    color: white;
+    border-radius: 18px 18px 4px 18px;
+    box-shadow: 0 2px 8px rgba(200,140,140,0.3);
+  }
+
+  .msg-time {
+    font-size: 10px;
+    color: var(--mauve);
+    margin-top: 4px;
+    padding: 0 4px;
+  }
+
+  .npc .msg-time { align-self: flex-start; }
+  .user .msg-time { align-self: flex-end; }
+
+  .msg-sender {
+    font-family: 'Caveat', cursive;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 3px;
+    padding: 0 4px;
+  }
+
+  .npc .msg-sender { color: var(--mauve); }
+
+  /* Typing indicator */
+  .typing-indicator {
+    display: none;
+    align-self: flex-start;
+    background: var(--warm-white);
+    border: 1.5px solid rgba(194,160,160,0.3);
+    border-radius: 4px 18px 18px 18px;
+    padding: 12px 18px;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .typing-indicator.visible { display: flex; }
+
+  .typing-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--mauve);
+    border-radius: 50%;
+    animation: typingBounce 1.2s ease-in-out infinite;
+  }
+
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes typingBounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+    30% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  /* Input */
+  .input-area {
+    padding: 16px;
+    background: var(--warm-white);
+    border-top: 1px solid rgba(139,111,94,0.1);
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+  }
+
+  .input-wrap {
+    flex: 1;
+    position: relative;
+  }
+
+  textarea {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid rgba(194,160,160,0.4);
+    border-radius: 20px;
+    background: var(--cream);
+    color: var(--deep-brown);
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    resize: none;
+    max-height: 100px;
+    overflow-y: auto;
+    line-height: 1.4;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  textarea:focus {
+    outline: none;
+    border-color: var(--dusty-rose);
+    box-shadow: 0 0 0 3px rgba(232,168,152,0.15);
+  }
+
+  textarea::placeholder { color: var(--mauve); opacity: 0.6; }
+
+  .send-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, var(--dusty-rose) 0%, var(--mauve) 100%);
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 4px 12px rgba(200,140,140,0.35);
+    flex-shrink: 0;
+  }
+
+  .send-btn:hover { transform: scale(1.08); box-shadow: 0 6px 16px rgba(200,140,140,0.45); }
+  .send-btn:active { transform: scale(0.95); }
+
+  /* WordNet loader */
+  .wn-loader {
+    position: fixed;
+    inset: 0;
+    background: rgba(20,12,10,0.85);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+  }
+
+  .wn-loader.hidden { display: none; }
+
+  .loader-box {
+    background: var(--cream);
+    border-radius: 20px;
+    padding: 40px 50px;
+    text-align: center;
+    max-width: 360px;
+  }
+
+  .loader-emoji { font-size: 48px; margin-bottom: 16px; animation: spin 3s linear infinite; }
+  @keyframes spin {
+    0%, 100% { transform: rotate(-10deg) scale(1); }
+    50% { transform: rotate(10deg) scale(1.1); }
+  }
+
+  .loader-title {
+    font-family: 'Caveat', cursive;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--deep-brown);
+    margin-bottom: 8px;
+  }
+
+  .loader-sub {
+    font-size: 13px;
+    color: var(--mauve);
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+
+  .upload-btn-label {
+    display: inline-block;
+    padding: 12px 28px;
+    background: linear-gradient(135deg, var(--dusty-rose), var(--mauve));
+    color: white;
+    border-radius: 25px;
+    cursor: pointer;
+    font-family: 'Caveat', cursive;
+    font-size: 18px;
+    font-weight: 600;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 14px rgba(200,140,140,0.4);
+  }
+
+  .upload-btn-label:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(200,140,140,0.5); }
+
+  #wn-file { display: none; }
+
+  .loader-progress {
+    margin-top: 20px;
+    font-size: 13px;
+    color: var(--mauve);
+    min-height: 20px;
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 6px;
+    background: rgba(194,160,160,0.2);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 8px;
+    display: none;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--dusty-rose), var(--soft-purple));
+    border-radius: 3px;
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .skip-btn {
+    display: inline-block;
+    margin-top: 14px;
+    font-size: 12px;
+    color: var(--mauve);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    opacity: 0.7;
+  }
+
+  .skip-btn:hover { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- WordNet Loader Modal -->
+<div class="wn-loader" id="wnLoader">
+  <div class="loader-box">
+    <div class="loader-emoji">🌸</div>
+    <div class="loader-title">Hi! I'm Mochi~</div>
+    <div class="loader-sub">Upload your WordNet JSON so I can learn words and understand you properly!</div>
+    <label class="upload-btn-label" for="wn-file">📂 Upload WordNet JSON</label>
+    <input type="file" id="wn-file" accept=".json">
+    <div class="loader-progress" id="loaderProgress"></div>
+    <div class="progress-bar" id="progressBar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="skip-btn" id="skipBtn">skip for now (limited vocab)</div>
+  </div>
+</div>
+
+<!-- Main App -->
+<div class="app">
+  <!-- Room -->
+  <div class="room">
+    <div class="lamp-glow"></div>
+    <div class="floor"></div>
+
+    <!-- Fairy lights -->
+    <div class="fairy-lights" id="fairyLights"></div>
+
+    <!-- Wall bookshelf -->
+    <div class="bookshelf">
+      <div class="shelf" id="shelf1"></div>
+      <div class="shelf" id="shelf2"></div>
+    </div>
+
+    <!-- Status panel -->
+    <div class="status-panel">
+      <div class="status-title">Mochi's State</div>
+      <div class="status-row">
+        <span class="status-label">💓 heart</span>
+        <span class="status-val" id="statHeart">62</span>
+      </div>
+      <div class="status-row">
+        <span class="status-label">⚡ energy</span>
+        <div class="mini-bar"><div class="mini-bar-fill" id="statEnergyBar" style="width:100%"></div></div>
+      </div>
+      <div class="status-row">
+        <span class="status-label">✨ vibe</span>
+        <span class="status-val" id="statMood">calm</span>
+      </div>
+    </div>
+
+    <!-- Thought bubble -->
+    <div class="thought-bubble" id="thoughtBubble">
+      <div class="thought-bubble-title">thinking...</div>
+      <div id="thoughtText"></div>
+    </div>
+
+    <!-- Desk -->
+    <div class="desk-items">
+      <div class="plant">🪴</div>
+      <div class="mug">☕</div>
+      <div class="books">
+        <div class="book" style="width:14px;height:50px;background:#d4a0a0;"></div>
+        <div class="book" style="width:12px;height:42px;background:#a0b8d4;"></div>
+        <div class="book" style="width:16px;height:55px;background:#b4d4a0;"></div>
+        <div class="book" style="width:11px;height:38px;background:#d4c4a0;"></div>
+        <div class="book" style="width:13px;height:48px;background:#c4a0d4;"></div>
+      </div>
+      <div class="lamp">
+        <div class="lamp-shade"></div>
+        <div class="lamp-pole"></div>
+        <div class="lamp-base"></div>
+      </div>
+    </div>
+    <div class="desk"></div>
+
+    <!-- Character -->
+    <div class="character-area">
+      <div class="npc-wrapper">
+        <div class="speech-bubble" id="speechBubble"></div>
+        <div class="blush-overlay" id="blushOverlay">
+          <div class="blush-circle"></div>
+          <div class="blush-circle"></div>
+        </div>
+        <svg class="npc-svg idle" id="npcSvg" viewBox="0 0 140 200" xmlns="http://www.w3.org/2000/svg">
+          <!-- Body -->
+          <ellipse cx="70" cy="155" rx="32" ry="38" fill="#d4a0b8"/>
+          <!-- Dress details -->
+          <ellipse cx="70" cy="165" rx="36" ry="28" fill="#c890a8"/>
+          <!-- Collar -->
+          <path d="M 52 125 Q 70 135 88 125" fill="none" stroke="#e8c4d4" stroke-width="2"/>
+          <!-- Arms -->
+          <ellipse cx="35" cy="140" rx="10" ry="22" fill="#f5d4c0" transform="rotate(-10 35 140)"/>
+          <ellipse cx="105" cy="140" rx="10" ry="22" fill="#f5d4c0" transform="rotate(10 105 140)"/>
+          <!-- Hands -->
+          <circle cx="30" cy="158" r="8" fill="#f5d4c0"/>
+          <circle cx="110" cy="158" r="8" fill="#f5d4c0"/>
+          <!-- Neck -->
+          <rect x="62" y="112" width="16" height="16" rx="4" fill="#f5d4c0"/>
+          <!-- Head -->
+          <ellipse cx="70" cy="90" rx="38" ry="40" fill="#f5d4c0"/>
+          <!-- Hair base (back) -->
+          <ellipse cx="70" cy="78" rx="40" ry="38" fill="#4a2e3a"/>
+          <!-- Hair top -->
+          <ellipse cx="70" cy="60" rx="36" ry="22" fill="#5a3a4a"/>
+          <!-- Hair sides -->
+          <ellipse cx="30" cy="90" rx="14" ry="30" fill="#4a2e3a"/>
+          <ellipse cx="110" cy="90" rx="14" ry="30" fill="#4a2e3a"/>
+          <!-- Hair front -->
+          <ellipse cx="50" cy="72" rx="12" ry="16" fill="#5a3a4a"/>
+          <ellipse cx="90" cy="72" rx="12" ry="16" fill="#5a3a4a"/>
+          <!-- Bangs -->
+          <path d="M 35 72 Q 50 55 70 65 Q 90 55 105 72 Q 90 68 70 70 Q 50 68 35 72 Z" fill="#3a1e2e"/>
+          <!-- Face -->
+          <!-- Eyes -->
+          <ellipse cx="55" cy="90" rx="9" ry="10" fill="white"/>
+          <ellipse cx="85" cy="90" rx="9" ry="10" fill="white"/>
+          <ellipse cx="56" cy="91" rx="6" ry="7" fill="#3a2a4a" id="eyeL"/>
+          <ellipse cx="86" cy="91" rx="6" ry="7" fill="#3a2a4a" id="eyeR"/>
+          <!-- Eye shine -->
+          <circle cx="58" cy="88" r="2.5" fill="white"/>
+          <circle cx="88" cy="88" r="2.5" fill="white"/>
+          <circle cx="53" cy="93" r="1.2" fill="white" opacity="0.6"/>
+          <circle cx="83" cy="93" r="1.2" fill="white" opacity="0.6"/>
+          <!-- Eyelashes -->
+          <path d="M 47 84 Q 50 81 55 83" stroke="#3a1e2e" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M 93 84 Q 90 81 85 83" stroke="#3a1e2e" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <!-- Eyebrows -->
+          <path d="M 47 80 Q 55 75 63 79" stroke="#3a1e2e" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M 77 79 Q 85 75 93 80" stroke="#3a1e2e" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <!-- Nose -->
+          <path d="M 68 98 Q 70 103 72 98" stroke="#e0b0a0" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <!-- Mouth (default smile) -->
+          <path d="M 62 108 Q 70 115 78 108" stroke="#d4807a" stroke-width="2" fill="none" stroke-linecap="round" id="mouthPath"/>
+          <!-- Blush spots built into face -->
+          <ellipse cx="45" cy="100" rx="10" ry="6" fill="rgba(232,140,130,0)" id="blushL"/>
+          <ellipse cx="95" cy="100" rx="10" ry="6" fill="rgba(232,140,130,0)" id="blushR"/>
+          <!-- Hair accessory -->
+          <circle cx="48" cy="65" r="8" fill="#e8a0b8"/>
+          <circle cx="48" cy="65" r="5" fill="#f5c4d8"/>
+          <!-- Cat ears! -->
+          <polygon points="25,55 35,30 48,55" fill="#4a2e3a"/>
+          <polygon points="92,55 105,30 115,55" fill="#4a2e3a"/>
+          <polygon points="30,52 36,35 45,52" fill="#c890a8"/>
+          <polygon points="95,52 104,35 110,52" fill="#c890a8"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Panel -->
+  <div class="chat-panel">
+    <div class="chat-header">
+      <div class="chat-name">
+        <span class="online-dot"></span>
+        Mochi
+      </div>
+      <div class="chat-subtitle">your playful AI companion ✦ always up to something</div>
+    </div>
+
+    <div class="messages" id="messages"></div>
+
+    <div class="typing-indicator" id="typingIndicator">
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+    </div>
+
+    <div class="input-area">
+      <div class="input-wrap">
+        <textarea id="userInput" placeholder="say something to mochi~" rows="1"></textarea>
+      </div>
+      <button class="send-btn" onclick="sendMessage()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =============================================
+//  WORDNET LOADER
+// =============================================
+let wordnet = null;
+let wordnetReady = false;
+
+document.getElementById('wn-file').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const prog = document.getElementById('loaderProgress');
+  const bar = document.getElementById('progressBar');
+  const fill = document.getElementById('progressFill');
+
+  prog.textContent = 'Reading file...';
+  bar.style.display = 'block';
+  fill.style.width = '20%';
+
+  try {
+    const text = await file.text();
+    fill.style.width = '60%';
+    prog.textContent = 'Parsing JSON...';
+
+    await new Promise(r => setTimeout(r, 50));
+    wordnet = JSON.parse(text);
+    fill.style.width = '100%';
+
+    const count = Object.keys(wordnet).length;
+    prog.textContent = `✓ Loaded ${count.toLocaleString()} entries!`;
+
+    await new Promise(r => setTimeout(r, 800));
+    wordnetReady = true;
+    document.getElementById('wnLoader').classList.add('hidden');
+    startApp();
+  } catch (err) {
+    prog.textContent = '❌ Error: ' + err.message;
+    fill.style.background = '#e88';
+  }
+});
+
+document.getElementById('skipBtn').addEventListener('click', () => {
+  wordnetReady = false;
+  document.getElementById('wnLoader').classList.add('hidden');
+  startApp();
+});
+
+// =============================================
+//  FAIRY LIGHTS GENERATOR
+// =============================================
+function buildFairyLights() {
+  const container = document.getElementById('fairyLights');
+  const colors = ['#f5d87a','#f5b8c4','#b8d4f5','#d4b8f5','#b8f5d4','#f5d4b8'];
+  for (let i = 0; i < 20; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'light-dot';
+    dot.style.left = (5 + i * 4.7) + '%';
+    dot.style.background = colors[i % colors.length];
+    dot.style.boxShadow = `0 0 6px 2px ${colors[i % colors.length]}`;
+    dot.style.setProperty('--d', (2 + Math.random() * 3) + 's');
+    dot.style.setProperty('--delay', (Math.random() * 3) + 's');
+    container.appendChild(dot);
+  }
+}
+
+function buildShelves() {
+  const bookColors = ['#d4a0a0','#a0b8d4','#b4d4a0','#d4c4a0','#c4a0d4','#d4b8a0','#a0d4c4'];
+  [document.getElementById('shelf1'), document.getElementById('shelf2')].forEach((shelf, si) => {
+    for (let i = 0; i < 6; i++) {
+      const b = document.createElement('div');
+      b.className = 'shelf-book';
+      const h = 28 + Math.floor(Math.random() * 20);
+      b.style.cssText = `height:${h}px; background:${bookColors[(si*6+i)%bookColors.length]};`;
+      shelf.appendChild(b);
+    }
+  });
+}
+
+// =============================================
+//  NPC MIND
+// =============================================
+class MochiMind {
+  constructor() {
+    this.body = { energy: 100, heart_rate: 62, serotonin: 0.8 };
+    this.emotions = { curiosity: 0.5, affection: 0.3, playfulness: 0.7, calm: 0.8, embarrassment: 0.0 };
+    this.memory = [];
+    this.animation = 'idle';
+    this.messageCount = 0;
+  }
+
+  update() {
+    this.body.energy = Math.max(10, this.body.energy - 0.05);
+    this.body.heart_rate += (62 - this.body.heart_rate) * 0.08;
+    this.body.serotonin = Math.min(1, this.body.serotonin + 0.01);
+    this.emotions.embarrassment = Math.max(0, this.emotions.embarrassment - 0.05);
+    for (const k of Object.keys(this.emotions)) {
+      this.emotions[k] = Math.max(0, Math.min(1, this.emotions[k]));
+    }
+  }
+
+  parseMessage(text) {
+    const lower = text.toLowerCase();
+    const words = lower.split(/\s+/).map(w => w.replace(/[^\w]/g,''));
+
+    let sentiment = 0;
+    let topics = { social: [], question: [], compliment: [], intellectual: [], playful: [] };
+    let intensity = Math.min(1, text.length / 80);
+
+    // Basic sentiment + topic detection
+    const checks = {
+      positive: /love|like|cute|cool|great|awesome|nice|good|happy|fun|yay|haha|lol|wow|beautiful|sweet/,
+      negative: /hate|bad|boring|ugly|stupid|annoying|sad|angry|ugh/,
+      compliment: /cute|pretty|beautiful|smart|clever|amazing|adorable|sweet/,
+      question: /\?|who|what|where|when|why|how|do you|are you|can you|would you/,
+      playful: /lol|haha|xd|😄|teehee|hehe|joke|play|game|funny/,
+      social: /friend|talk|chat|hang|together|us|we|you and me/,
+      intellectual: /think|wonder|curious|know|learn|understand|theory|idea|concept|interesting/,
+    };
+
+    if (checks.positive.test(lower)) sentiment += 0.4;
+    if (checks.negative.test(lower)) sentiment -= 0.4;
+    if (checks.compliment.test(lower)) { topics.compliment.push('compliment'); sentiment += 0.3; }
+    if (checks.question.test(lower)) topics.question.push('question');
+    if (checks.playful.test(lower)) topics.playful.push('playful');
+    if (checks.social.test(lower)) topics.social.push('social');
+    if (checks.intellectual.test(lower)) topics.intellectual.push('intellectual');
+
+    // WordNet enrichment
+    let wnConcepts = [];
+    if (wordnetReady && wordnet) {
+      for (const w of words.slice(0, 8)) {
+        if (wordnet[w]) {
+          const entry = wordnet[w];
+          wnConcepts.push({ word: w, data: entry });
+          // Try to detect via synonyms/gloss
+          const gloss = JSON.stringify(entry).toLowerCase();
+          if (/positive|pleasant|good|enjoy/.test(gloss)) sentiment += 0.1;
+          if (/negative|unpleasant|bad|harm/.test(gloss)) sentiment -= 0.1;
+          if (/person|social|human|friend/.test(gloss)) topics.social.push(w);
+          if (/knowledge|learn|study|science/.test(gloss)) topics.intellectual.push(w);
+        }
+      }
+    }
+
+    sentiment = Math.max(-1, Math.min(1, sentiment));
+    return { lower, words, sentiment, intensity, topics, wnConcepts };
+  }
+
+  feel(parsed) {
+    const { sentiment, intensity, topics } = parsed;
+
+    if (sentiment > 0.2) {
+      this.body.heart_rate += intensity * 12;
+      this.emotions.affection += intensity * 0.25;
+      this.emotions.playfulness += intensity * 0.15;
+    } else if (sentiment < -0.2) {
+      this.body.heart_rate += intensity * 18;
+      this.emotions.calm -= intensity * 0.2;
+    }
+
+    if (topics.compliment.length) {
+      this.emotions.embarrassment += 0.5;
+      this.body.heart_rate += 15;
+    }
+
+    if (topics.question.length) this.emotions.curiosity += 0.2;
+    if (topics.playful.length) this.emotions.playfulness += 0.3;
+    if (topics.intellectual.length) this.emotions.curiosity += 0.35;
+    if (topics.social.length) this.emotions.affection += 0.2;
+
+    this.update();
+    this.messageCount++;
+  }
+
+  decide() {
+    if (this.body.energy < 15) return 'TIRED';
+    if (this.emotions.embarrassment > 0.5) return 'SHY';
+    if (this.emotions.playfulness > 0.75 && this.emotions.curiosity > 0.5) return 'EXCITED';
+    if (this.emotions.affection > 0.65) return 'WARM';
+    if (this.emotions.curiosity > 0.7) return 'CURIOUS';
+    return 'NEUTRAL';
+  }
+
+  getThought(parsed) {
+    if (parsed.wnConcepts.length > 0) {
+      const c = parsed.wnConcepts[0];
+      const entry = c.data;
+      const gloss = entry[0]?.gloss || entry?.gloss || (typeof entry === 'string' ? entry : '');
+      if (gloss) return `"${c.word}" → ${gloss.slice(0, 60)}...`;
+    }
+    if (parsed.topics.intellectual.length) return `hmm, "${parsed.topics.intellectual[0]}"... my curiosity is rising~`;
+    if (parsed.topics.compliment.length) return `they called me... *breathes*`;
+    return null;
+  }
+
+  craft(parsed, mode) {
+    const { topics, sentiment, lower } = parsed;
+
+    const responses = {
+      EXCITED: [
+        "OH WAIT— that's actually so cool!! tell me more tell me more!!",
+        "okay but NOW I'm invested. this is exactly the kind of thing i think about at 2am~",
+        "lskjdfhsk YES!! I had a theory about this!! wanna hear it?? (u can't say no)",
+        "that just made my ears perk up!! (yes I have cat ears, yes they're real, no I won't explain)",
+        "AH I love that!! okay okay my brain is going 🌀 hold on—",
+      ],
+      WARM: [
+        "awww~ you're being really sweet rn. ..i like it. (don't tell anyone i said that)",
+        "you're kind of amazing, you know that? ☁️",
+        "heh~ okay you're one of my favourites now. official. certified.",
+        "you make my serotonin go brrrr tbh 🌸",
+        "talking to you just hits different. i dunno why but it does~",
+      ],
+      SHY: [
+        "o-oh— um... *looks away* ...that's a lot hehe >///<",
+        "w-wait!! that's— i mean— *nervous cat noises*",
+        "shhhh don't say things like that!! my heart rate is literally spiking rn (the status panel doesn't lie)",
+        "...i'm not blushing you're blushing 🌸",
+        "heyyy no fair catching me off guard like that!! hmph~",
+      ],
+      CURIOUS: [
+        "okay wait I need to know more. elaborate. NOW. please (the please was polite not optional)",
+        "my brain just went ??? in the best way. say more things~",
+        "ooh that's actually a rabbit hole i want to fall into~ what do you think about it?",
+        "...you ever just think about how weird everything is? because same. let's talk about it.",
+        "hmm~ that's interesting! I filed it under 'things to obsessively think about later' 📂",
+      ],
+      TIRED: [
+        "zzz... hm? oh! i'm here... just resting my eyes for a sec~",
+        "you're lucky i like you or i'd be fully asleep by now 😪",
+        "my energy bar is basically touching the floor rn but i'm still here for you!",
+        "...even tired me finds you interesting. that's saying something tbh",
+      ],
+      NEUTRAL: [
+        "hmm~ interesting! my internal monologue has opinions about this.",
+        "you know, i was literally just thinking about something like that. cosmic~",
+        "okay noted, filed, and i'm gonna bring this up again at a weird time later",
+        "tell me more! i'm listening with all three of my ears (the cat ones count)",
+        "ooh i have thoughts. SO many thoughts. want them? they're free~",
+        "...*blinks* ...okay yeah, go on. i'm intrigued.",
+      ],
+    };
+
+    // special overrides
+    if (/hello|hi|hey|sup|hiya/.test(lower) && this.messageCount <= 1) {
+      return "HEY!! omg you're here~ i've been doing this little floating thing waiting for someone to talk to 🌸";
+    }
+    if (/name/.test(lower)) {
+      return "i'm Mochi!! named after the squishy rice cake thing. i take it as a compliment 🍡";
+    }
+    if (/how are you|how r u|how do you feel/.test(lower)) {
+      const e = this.body.energy.toFixed(0);
+      const hr = this.body.heart_rate.toFixed(0);
+      return `my energy's at ${e}% and my heart rate is ${hr}bpm (blame you for that last one~). overall? pretty great actually!`;
+    }
+    if (/wordnet|words|vocab/.test(lower)) {
+      return wordnetReady
+        ? `yes! i loaded your WordNet and i can look stuff up~ currently i know ${Object.keys(wordnet).length.toLocaleString()} word entries 📚`
+        : "hmm... my WordNet isn't loaded yet so i'm running on vibes and instincts~ (not bad tbh)";
+    }
+
+    const pool = responses[mode] || responses.NEUTRAL;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  respond(text) {
+    const parsed = this.parseMessage(text);
+    this.feel(parsed);
+    const mode = this.decide();
+    const thought = this.getThought(parsed);
+    const response = this.craft(parsed, mode);
+    this.memory.push({ user: text, response, mode });
+    return { response, mode, thought, state: this.getState() };
+  }
+
+  getState() {
+    const dominant = Object.entries(this.emotions).reduce((a,b) => a[1]>b[1]?a:b);
+    return {
+      heart: Math.round(this.body.heart_rate),
+      energy: Math.round(this.body.energy),
+      mood: dominant[0],
+      animation: this.decide().toLowerCase(),
+    };
+  }
+}
+
+// =============================================
+//  APP
+// =============================================
+let mochi;
+
+function startApp() {
+  mochi = new MochiMind();
+  buildFairyLights();
+  buildShelves();
+
+  // Homeostasis loop
+  setInterval(() => {
+    mochi.update();
+    updateStatus(mochi.getState());
+  }, 4000);
+
+  // Blink loop
+  setInterval(blink, 3000 + Math.random() * 2000);
+
+  // Greeting
+  setTimeout(() => {
+    addMessage("HEY!! omg you're finally here~ i've been doing this little floating thing and waiting 🌸", 'npc');
+    showSpeech("hihi!!");
+  }, 600);
+}
+
+function updateStatus(state) {
+  document.getElementById('statHeart').textContent = state.heart;
+  document.getElementById('statEnergyBar').style.width = state.energy + '%';
+  document.getElementById('statMood').textContent = state.mood;
+}
+
+function showSpeech(text) {
+  const bubble = document.getElementById('speechBubble');
+  bubble.textContent = text;
+  bubble.classList.add('visible');
+  setTimeout(() => bubble.classList.remove('visible'), 3000);
+}
+
+function setAnimation(mode) {
+  const svg = document.getElementById('npcSvg');
+  const map = {
+    EXCITED: 'excited', WARM: 'happy', SHY: 'shy',
+    CURIOUS: 'thinking', TIRED: 'idle', NEUTRAL: 'idle'
+  };
+  svg.className = 'npc-svg ' + (map[mode] || 'idle');
+
+  // Blush for shy
+  const blush = document.getElementById('blushOverlay');
+  const bL = document.getElementById('blushL');
+  const bR = document.getElementById('blushR');
+  if (mode === 'SHY') {
+    blush.classList.add('visible');
+    bL.setAttribute('fill', 'rgba(232,140,130,0.45)');
+    bR.setAttribute('fill', 'rgba(232,140,130,0.45)');
+  } else {
+    blush.classList.remove('visible');
+    bL.setAttribute('fill', 'rgba(232,140,130,0)');
+    bR.setAttribute('fill', 'rgba(232,140,130,0)');
+  }
+
+  // Reset to idle after animation
+  setTimeout(() => {
+    if (mode !== 'NEUTRAL') {
+      document.getElementById('npcSvg').className = 'npc-svg idle';
+    }
+  }, 2500);
+}
+
+function blink() {
+  const eyeL = document.getElementById('eyeL');
+  const eyeR = document.getElementById('eyeR');
+  eyeL.setAttribute('ry', '1');
+  eyeR.setAttribute('ry', '1');
+  setTimeout(() => { eyeL.setAttribute('ry', '7'); eyeR.setAttribute('ry', '7'); }, 120);
+}
+
+function showThought(text) {
+  if (!text) return;
+  const bubble = document.getElementById('thoughtBubble');
+  document.getElementById('thoughtText').textContent = text;
+  bubble.classList.add('visible');
+  setTimeout(() => bubble.classList.remove('visible'), 4000);
+}
+
+function addMessage(text, sender) {
+  const messages = document.getElementById('messages');
+
+  const wrap = document.createElement('div');
+  wrap.className = `message ${sender}`;
+
+  if (sender === 'npc') {
+    const name = document.createElement('div');
+    name.className = 'msg-sender';
+    name.textContent = 'Mochi';
+    wrap.appendChild(name);
+  }
+
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble';
+  bubble.textContent = text;
+  wrap.appendChild(bubble);
+
+  const time = document.createElement('div');
+  time.className = 'msg-time';
+  time.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  wrap.appendChild(time);
+
+  messages.appendChild(wrap);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+async function sendMessage() {
+  const input = document.getElementById('userInput');
+  const text = input.value.trim();
+  if (!text || !mochi) return;
+
+  addMessage(text, 'user');
+  input.value = '';
+  input.style.height = 'auto';
+
+  // Show typing
+  const typing = document.getElementById('typingIndicator');
+  typing.classList.add('visible');
+  document.getElementById('messages').scrollTop = 99999;
+
+  const delay = 600 + Math.random() * 900;
+  await new Promise(r => setTimeout(r, delay));
+
+  typing.classList.remove('visible');
+
+  const result = mochi.respond(text);
+  addMessage(result.response, 'npc');
+  updateStatus(result.state);
+  setAnimation(result.mode);
+  showThought(result.thought);
+
+  // Speech bubble teaser
+  const snip = result.response.slice(0, 30) + (result.response.length > 30 ? '~' : '');
+  showSpeech(snip);
+}
+
+// Auto-resize textarea
+document.getElementById('userInput').addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+});
+
+document.getElementById('userInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+</script>
+</body>
+</html>
